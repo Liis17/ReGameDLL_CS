@@ -185,6 +185,7 @@ void CC4::PrimaryAttack()
 				Vector vBombAngles = Vector(0, 0, 0);
 #endif
 				CGrenade *pBomb = CGrenade::ShootSatchelCharge(m_pPlayer->pev, m_pPlayer->pev->origin, vBombAngles);
+				CSE_ServerTransferItemVariant( pBomb, this );
 
 				MESSAGE_BEGIN(MSG_SPEC, SVC_DIRECTOR);
 					WRITE_BYTE(9);

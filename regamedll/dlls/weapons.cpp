@@ -1,4 +1,5 @@
 #include "precompiled.h"
+#include "cse_progression.h"
 
 short g_sModelIndexLaser;		// holds the index for the laser beam
 short g_sModelIndexLaserDot;	// holds the index for the laser beam dot
@@ -1244,6 +1245,7 @@ bool CBasePlayerItem::DestroyItem()
 int CBasePlayerItem::AddToPlayer(CBasePlayer *pPlayer)
 {
 	m_pPlayer = pPlayer;
+	CSE_ServerItemPickedUp( this, pPlayer );
 
 	MESSAGE_BEGIN(MSG_ONE, gmsgWeapPickup, nullptr, pPlayer->pev);
 		WRITE_BYTE(m_iId);
@@ -1515,6 +1517,7 @@ BOOL EXT_FUNC CBasePlayerWeapon::__API_HOOK(DefaultDeploy)(char *szViewModel, ch
 	m_pPlayer->pev->fov = DEFAULT_FOV;
 	m_pPlayer->m_iLastZoom = DEFAULT_FOV;
 	m_pPlayer->m_bResumeZoom = false;
+	CSE_ServerPlayerVariant( this, szWeaponModel );
 
 	return TRUE;
 }
@@ -2314,6 +2317,7 @@ BOOL CWeaponBox::PackWeapon(CBasePlayerItem *pWeapon)
 
 	if (pWeapon->m_pPlayer)
 	{
+		CSE_ServerItemDropped( pWeapon );
 		if (pWeapon->m_pPlayer->m_pActiveItem == pWeapon)
 		{
 			pWeapon->Holster();
@@ -2348,6 +2352,8 @@ BOOL CWeaponBox::PackWeapon(CBasePlayerItem *pWeapon)
 	pWeapon->pev->modelindex = 0;
 	pWeapon->pev->model = 0;
 	pWeapon->pev->owner = ENT(pev);
+	if (!pev->iuser4)
+		pev->iuser4 = pWeapon->pev->iuser4;
 	pWeapon->SetThink(nullptr);
 	pWeapon->SetTouch(nullptr);
 	pWeapon->m_pPlayer = nullptr;

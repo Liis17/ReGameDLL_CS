@@ -3375,6 +3375,7 @@ void CWShield::Touch(CBaseEntity *pOther)
 				return;
 #endif
 			pPlayer->GiveShield();
+			CSE_ServerShieldPickedUp( this, pPlayer );
 
 			EMIT_SOUND(edict(), CHAN_ITEM, "items/gunpickup2.wav", VOL_NORM, ATTN_NORM);
 			UTIL_Remove(this);
@@ -3502,6 +3503,7 @@ CBaseEntity *EXT_FUNC CBasePlayer::__API_HOOK(DropShield)(bool bDeploy)
 	pShield->SetThink(&CBaseEntity::SUB_Remove);
 	pShield->pev->nextthink = gpGlobals->time + CGameRules::GetItemKillDelay();
 	pShield->SetCantBePickedUpByUser(this, 2.0);
+	CSE_ServerShieldDropped( pShield, this );
 
 	return pShield;
 }
@@ -3535,14 +3537,16 @@ LINK_HOOK_CLASS_CHAIN(CGrenade *, CBasePlayer, ThrowGrenade, (CBasePlayerWeapon 
 
 CGrenade *CBasePlayer::__API_HOOK(ThrowGrenade)(CBasePlayerWeapon *pWeapon, VectorRef vecSrc, VectorRef vecThrow, float time, unsigned short usEvent)
 {
+	CGrenade *pGrenade = nullptr;
 	switch (pWeapon->m_iId)
 	{
-	case WEAPON_HEGRENADE:    return CGrenade::ShootTimed2(pev, vecSrc, vecThrow, time, m_iTeam, usEvent);
-	case WEAPON_FLASHBANG:    return CGrenade::ShootTimed(pev, vecSrc, vecThrow, time);
-	case WEAPON_SMOKEGRENADE: return CGrenade::ShootSmokeGrenade(pev, vecSrc, vecThrow, time, usEvent);
+	case WEAPON_HEGRENADE:    pGrenade = CGrenade::ShootTimed2(pev, vecSrc, vecThrow, time, m_iTeam, usEvent); break;
+	case WEAPON_FLASHBANG:    pGrenade = CGrenade::ShootTimed(pev, vecSrc, vecThrow, time); break;
+	case WEAPON_SMOKEGRENADE: pGrenade = CGrenade::ShootSmokeGrenade(pev, vecSrc, vecThrow, time, usEvent); break;
 	}
 
-	return nullptr;
+	CSE_ServerTransferItemVariant( pGrenade, pWeapon );
+	return pGrenade;
 }
 
 LINK_HOOK_CLASS_VOID_CHAIN(CBasePlayer, AddAccount, (int amount, RewardType type, bool bTrackChange), amount, type, bTrackChange)

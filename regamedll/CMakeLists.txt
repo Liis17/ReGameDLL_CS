@@ -176,6 +176,8 @@ set(ENGINE_SRCS
 )
 
 set(SHARED_SRCS
+	"../../../game_shared/cse_weapon_catalog.cpp"
+	"../../../game_shared/cse_loadout.cpp"
 	"game_shared/shared_util.cpp"
 	"game_shared/voice_gamemgr.cpp"
 	"game_shared/bot/bot.cpp"
