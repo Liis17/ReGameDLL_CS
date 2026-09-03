@@ -294,3 +294,4 @@ extern int gmsgFog;
 extern int gmsgShowTimer;
 extern int gmsgAccount;
 extern int gmsgHealthInfo;
+extern int gmsgCseProg;

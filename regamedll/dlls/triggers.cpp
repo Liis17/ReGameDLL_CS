@@ -1,4 +1,5 @@
 #include "precompiled.h"
+#include "cse_progression.h"
 
 // Global Savedata for changelevel friction modifier
 TYPEDESCRIPTION CFrictionModifier::m_SaveData[] =
@@ -2018,6 +2019,7 @@ void CEscapeZone::EscapeTouch(CBaseEntity *pOther)
 		if (!pEscapee->m_bEscaped)
 		{
 			pEscapee->m_bEscaped = true;
+			CSE_ServerObjective( CSE_OBJECTIVE_TERRORIST_ESCAPE, pEscapee );
 			CSGameRules()->CheckWinConditions();
 
 			UTIL_LogPrintf("\"%s<%i><%s><TERRORIST>\" triggered \"Terrorist_Escaped\"\n",

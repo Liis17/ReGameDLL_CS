@@ -1,4 +1,5 @@
 #include "precompiled.h"
+#include "cse_progression.h"
 
 TYPEDESCRIPTION CGrenade::m_SaveData[] =
 {
@@ -1139,6 +1140,7 @@ void CGrenade::__API_HOOK(DefuseBombEnd)(CBasePlayer *pPlayer, bool bDefused)
 			}
 
 			CSGameRules()->m_bBombDefused = true;
+			CSE_ServerObjective( CSE_OBJECTIVE_BOMB_DEFUSE, m_pBombDefuser );
 			CSGameRules()->CheckWinConditions();
 
 			int frags;

@@ -211,6 +211,7 @@ set(GAMEDLL_SRCS
 	"dlls/career_tasks.cpp"
 	"dlls/cbase.cpp"
 	"dlls/client.cpp"
+	"dlls/cse_progression.cpp"
 	"dlls/cmdhandler.cpp"
 	"dlls/combat.cpp"
 	"dlls/debug.cpp"

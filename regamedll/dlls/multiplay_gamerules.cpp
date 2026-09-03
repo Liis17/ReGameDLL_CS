@@ -1,4 +1,5 @@
 #include "precompiled.h"
+#include "cse_progression.h"
 
 CCStrikeGameMgrHelper g_GameMgrHelper;
 CHalfLifeMultiplay *g_pMPGameRules = nullptr;
@@ -1012,6 +1013,34 @@ bool CHalfLifeMultiplay::OnRoundEnd_Intercept(int winStatus, ScenarioEventEndRou
 
 bool EXT_FUNC CHalfLifeMultiplay::OnRoundEnd(int winStatus, ScenarioEventEndRound event, float tmDelay)
 {
+	int cseWinner = -1;
+	switch ( event )
+	{
+	case ROUND_TARGET_BOMB:
+	case ROUND_TERRORISTS_ESCAPED:
+	case ROUND_VIP_ASSASSINATED:
+	case ROUND_ESCAPING_TERRORISTS_NEUTRALIZED:
+	case ROUND_TERRORISTS_NOT_ESCAPED:
+		cseWinner = CSE_ROUND_TERRORISTS;
+		break;
+	case ROUND_VIP_ESCAPED:
+	case ROUND_CTS_PREVENT_ESCAPE:
+	case ROUND_BOMB_DEFUSED:
+	case ROUND_CTS_WIN:
+	case ROUND_ALL_HOSTAGES_RESCUED:
+	case ROUND_TARGET_SAVED:
+	case ROUND_VIP_NOT_ESCAPED:
+		cseWinner = CSE_ROUND_CT;
+		break;
+	case ROUND_END_DRAW:
+		cseWinner = CSE_ROUND_DRAW;
+		break;
+	default:
+		break;
+	}
+	if ( cseWinner >= 0 )
+		CSE_ServerRoundResult( cseWinner, m_iTotalRoundsPlayed + 1 );
+
 	switch (event)
 	{
 	case ROUND_TARGET_BOMB:                     return Target_Bombed(tmDelay);
@@ -1091,6 +1120,7 @@ bool EXT_FUNC CHalfLifeMultiplay::NeededPlayersCheck()
 bool EXT_FUNC CHalfLifeMultiplay::VIP_Escaped(float tmDelay)
 {
 	Broadcast("ctwin");
+	CSE_ServerObjective( CSE_OBJECTIVE_VIP_ESCAPE, m_pVIP );
 	m_iAccountCT += m_rgRewardAccountRules[RR_VIP_ESCAPED];
 
 	if (!m_bNeededPlayers)

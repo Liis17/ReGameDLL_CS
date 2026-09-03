@@ -27,6 +27,7 @@
 */
 
 #include "precompiled.h"
+#include "cse_progression.h"
 
 cvar_t cv_hostage_ai_enable = { "hostage_ai_enable", "0", 0, 0.0f, nullptr };
 cvar_t cv_hostage_debug = { "hostage_debug", "0", FCVAR_SERVER, 0.0f, nullptr };
@@ -462,6 +463,7 @@ void CHostage::IdleThink()
 
 				if (pPlayer)
 				{
+					CSE_ServerObjective( CSE_OBJECTIVE_HOSTAGE_RESCUE, pPlayer );
 					pPlayer->AddAccount(REWARD_TAKEN_HOSTAGE, RT_HOSTAGE_RESCUED);
 					UTIL_LogPrintf("\"%s<%i><%s><CT>\" triggered \"Rescued_A_Hostage\"\n", STRING(pPlayer->pev->netname),
 						GETPLAYERUSERID(pPlayer->edict()), GETPLAYERAUTHID(pPlayer->edict()));

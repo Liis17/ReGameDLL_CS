@@ -27,6 +27,7 @@
 */
 
 #include "precompiled.h"
+#include "cse_progression.h"
 
 BOOL gInitHUD = TRUE;
 
@@ -2236,6 +2237,9 @@ void EXT_FUNC CBasePlayer::__API_HOOK(Killed)(entvars_t *pevAttacker, int iGib)
 		m_bHeadshotKilled = true;
 
 	CBaseEntity *pAttackerEntity = CBaseEntity::Instance(pevAttacker);
+	CBasePlayer *pAttacker = CBasePlayer::Instance(pevAttacker);
+	if (CSGameRules()->m_pVIP == this && pAttacker && pAttacker != this && pAttacker->m_iTeam == TERRORIST)
+		CSE_ServerObjective( CSE_OBJECTIVE_VIP_KILL, pAttacker );
 
 	if (TheBots)
 	{

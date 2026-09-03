@@ -1,5 +1,9 @@
 #include "precompiled.h"
 
+#ifndef CLIENT_DLL
+#include "cse_progression.h"
+#endif
+
 LINK_ENTITY_TO_CLASS(weapon_c4, CC4, CCSC4)
 
 void CC4::Spawn()
@@ -205,6 +209,9 @@ void CC4::PrimaryAttack()
 #endif
 
 				UTIL_ClientPrintAll(HUD_PRINTCENTER, "#Bomb_Planted");
+				#ifndef CLIENT_DLL
+				CSE_ServerObjective( CSE_OBJECTIVE_BOMB_PLANT, m_pPlayer );
+				#endif
 				if (TheBots)
 				{
 					TheBots->OnEvent(EVENT_BOMB_PLANTED, m_pPlayer, pBomb);

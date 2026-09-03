@@ -1,4 +1,5 @@
 #include "precompiled.h"
+#include "cse_progression.h"
 
 int gmsgWeapPickup = 0;
 int gmsgHudText = 0;
@@ -83,6 +84,7 @@ int gmsgFog = 0;
 int gmsgShowTimer = 0;
 int gmsgAccount = 0;
 int gmsgHealthInfo = 0;
+int gmsgCseProg = 0;
 bool g_bClientPrintEnable = true;
 
 char *sPlayerModelFiles[] =
@@ -230,6 +232,7 @@ void LinkUserMessages()
 	gmsgAccount       = REG_USER_MSG("Account", 5);
 	gmsgHealthInfo    = REG_USER_MSG("HealthInfo", 5);
 #endif
+	gmsgCseProg       = REG_USER_MSG("CseProg", -1);
 }
 
 void WriteSigonMessages()
@@ -747,6 +750,7 @@ void EXT_FUNC ClientPutInServer(edict_t *pEntity)
 #endif
 
 	UTIL_ClientPrintAll(HUD_PRINTNOTIFY, "#Game_connected", (sName[0] != '\0') ? sName : "<unconnected>");
+	CSE_ServerClientReady( pPlayer );
 }
 
 void Host_Say(edict_t *pEntity, BOOL teamonly)
@@ -3783,6 +3787,7 @@ void EXT_FUNC ClientUserInfoChanged(edict_t *pEntity, char *infobuffer)
 #else
 	g_pGameRules->ClientUserInfoChanged(pPlayer, infobuffer);
 #endif
+	CSE_ServerUserInfoChanged( pPlayer, infobuffer );
 }
 
 void EXT_FUNC ServerDeactivate()
@@ -3793,6 +3798,7 @@ void EXT_FUNC ServerDeactivate()
 		return;
 
 	g_bServerActive = false;
+	CSE_ServerReset();
 
 	// Peform any shutdown operations here...
 	g_pGameRules->ServerDeactivate();
@@ -3864,6 +3870,7 @@ void EXT_FUNC ServerActivate(edict_t *pEdictList, int edictCount, int clientMax)
 
 	// Link user messages here to make sure first client can get them...
 	LinkUserMessages();
+	CSE_ServerInit();
 	WriteSigonMessages();
 
 	if (g_pGameRules)
